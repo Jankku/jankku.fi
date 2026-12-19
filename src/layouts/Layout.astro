@@ -31,7 +31,7 @@ const { title } = Astro.props;
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="preload" as="image" href="/hero.svg" fetchpriority="high" />
-    <Font preload cssVariable="--font-cooper-hewitt" />
+    <Font preload={[{ weight: 400 }, { weight: 700 }]} cssVariable="--font-cooper-hewitt" />
     <Font cssVariable="--font-concourse-index" />
     <script
       is:inline
