@@ -77,26 +77,26 @@ const hasGithub = github !== undefined;
 
 <Layout title={title}>
   <div id="overlay"></div>
-  <Gradient type={gradient} class="flex h-52 sm:h-36 w-full">
+  <Gradient type={gradient} class="flex h-[min(13rem,286px)] sm:h-[min(9rem,198px)] w-full">
     <div
-      class="flex w-full flex-col px-4 sm:px-0 pt-8 sm:py-0 sm:flex-row items-center sm:justify-center gap-6 md:gap-4 bg-gradient-to-t from-slate-50 dark:from-slate-950 sm:mx-auto"
+      class="flex w-full flex-col px-[min(1rem,22px)] sm:px-0 pt-[min(2rem,44px)] sm:py-0 sm:flex-row items-center sm:justify-center gap-[min(1.5rem,33px)] md:gap-[min(1rem,22px)] bg-gradient-to-t from-slate-50 dark:from-slate-950 sm:mx-auto"
     >
       <img
         draggable="false"
         src={logo}
         alt={`${title} logo`}
-        class="h-16 w-16 object-contain sm:h-20 sm:w-20"
+        class="size-[min(4rem,88px)] object-contain sm:size-[min(5rem,110px)]"
       />
-      <h1 class="text-3xl font-bold">{title}</h1>
+      <h1 class="text-[min(1.875rem,41px)] leading-[1.2] font-bold">{title}</h1>
     </div>
   </Gradient>
-  <main class="min-h-screen mx-auto flex max-w-xl flex-col gap-6 px-6 pb-12 md:pt-4 sm:px-0">
+  <main class="min-h-screen mx-auto flex max-w-xl flex-col gap-6 px-[min(1.5rem,33px)] pb-12 md:pt-4 sm:px-0">
     <section class="flex flex-col gap-8 pb-4">
       <div class="flex flex-wrap gap-x-2 gap-y-6 flex-row items-baseline justify-between">
         <ul aria-label="Technologies" class="flex flex-row gap-2 flex-wrap">
           {tags.map((tag) => <Tag label={tag} color="blue" />)}
         </ul>
-        <div class="flex flex-row gap-4">
+        <div class="flex flex-row flex-wrap gap-4">
           {hasGithub ? <GithubButton link={github} /> : null}
           {link ? <OpenButton link={link} /> : null}
         </div>

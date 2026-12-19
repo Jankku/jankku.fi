@@ -45,9 +45,9 @@ import BackToTop from '@/components/BackToTop.astro';
 
 <Layout title="Jan-Erik">
   <SkipToMain />
-  <header class="mb-12 bg-blue-50 bg-[url('/hero.svg')] pt-8 dark:bg-slate-900">
+  <header class="mb-[min(3rem,66px)] bg-blue-50 bg-[url('/hero.svg')] pt-[min(2rem,44px)] dark:bg-slate-900">
     <div class="bg-gradient-to-t from-slate-50 dark:from-slate-950">
-      <h1 id="title" class="pt-16 md:pt-12 text-center text-5xl font-bold">Jan-Erik</h1>
+      <h1 id="title" class="pt-[min(4rem,88px)] md:pt-[min(3rem,66px)] text-center text-[min(3rem,80px)] leading-none font-bold">Jan-Erik</h1>
     </div>
   </header>
   <TableOfContents
@@ -57,7 +57,7 @@ import BackToTop from '@/components/BackToTop.astro';
   <main
     id="main"
     tabindex="-1"
-    class="mx-auto grow flex-1 flex max-w-xl flex-col gap-12 pb-12 px-6 md:px-0"
+    class="mx-auto grow flex-1 flex max-w-xl flex-col gap-12 pb-12 px-[min(1.5rem,33px)] md:px-0"
   >
     <Introduction />
     <TableOfContents className="block lg:hidden" titleClassName="text-lg font-medium pb-3" />

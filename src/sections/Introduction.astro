@@ -27,13 +27,11 @@ const props = Astro.props;
       > — more about it below.
     </p>
   </div>
-  <ul class="flex gap-8">
+  <ul class="flex flex-wrap gap-x-8 gap-y-4">
     <ContactItem alt="GitHub – Jankku" link="https://github.com/Jankku/" title="Jankku">
       <GitHubIcon
-        width={28}
-        height={28}
         slot="icon"
-        class="fill-slate-900 dark:fill-white self-center"
+        class="size-[1.6em] fill-slate-900 dark:fill-white self-center"
         aria-hidden="true"
       />
     </ContactItem>
@@ -43,10 +41,8 @@ const props = Astro.props;
       title="Jankku"
     >
       <DiscordIcon
-        width={28}
-        height={28}
         slot="icon"
-        class="fill-slate-900 dark:fill-white self-center"
+        class="size-[1.6em] fill-slate-900 dark:fill-white self-center"
         aria-hidden="true"
       />
     </ContactItem>
