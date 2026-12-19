@@ -71,6 +71,7 @@ const hasGithub = github !== undefined;
 </script>
 
 <Layout title={title}>
+  <style is:inline set:html={`[data-logo="${entry.id}"]{view-transition-name:logo-${entry.id}}`} />
   <Gradient type={gradient} class="flex h-[min(13rem,286px)] sm:h-[min(9rem,198px)] w-full">
     <div
       class="flex w-full flex-col px-[min(1rem,22px)] sm:px-0 pt-[min(2rem,44px)] sm:py-0 sm:flex-row items-center sm:justify-center gap-[min(1.5rem,33px)] md:gap-[min(1rem,22px)] bg-gradient-to-t from-slate-50 dark:from-slate-950 sm:mx-auto"
@@ -79,7 +80,7 @@ const hasGithub = github !== undefined;
         draggable="false"
         src={logo}
         alt={`${title} logo`}
-        style={`view-transition-name: logo-${entry.id}`}
+        data-logo={entry.id}
         class="size-[min(4rem,88px)] object-contain sm:size-[min(5rem,110px)]"
       />
       <h1 class="text-[min(1.875rem,41px)] leading-[1.2] font-bold">{title}</h1>

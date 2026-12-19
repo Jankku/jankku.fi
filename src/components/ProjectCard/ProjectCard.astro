@@ -18,6 +18,7 @@ const platforms = platform.map(toTitleCase).join(', ');
 ---
 
 <li>
+  <style is:inline set:html={`[data-logo="${slug}"]{view-transition-name:logo-${slug}}`} />
   <div
     class="relative group grid focus-within:outline-5 focus-within:outline-offset-2 focus-within:outline-cyan-500 sm:grid-cols-2 overflow-hidden rounded-lg border border-solid border-gray-300 bg-slate-100 text-slate-900 no-underline hover:border-sky-500 hover:bg-slate-200 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100 dark:hover:border-gray-700 dark:hover:bg-slate-800"
   >
@@ -55,7 +56,7 @@ const platforms = platform.map(toTitleCase).join(', ');
           draggable="false"
           class="h-16 w-16 object-contain sm:h-20 sm:w-20"
           src={logo}
-          style={`view-transition-name: logo-${slug}`}
+          data-logo={slug}
           aria-hidden="true"
           loading="lazy"
         />
