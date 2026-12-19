@@ -25,58 +25,52 @@ const hasGithub = github !== undefined;
 ---
 
 <script>
-  function closeFullscreen() {
-    const img = document.querySelector('.fullscreen-image') as HTMLImageElement;
-    const overlay = document.getElementById('overlay') as HTMLDivElement;
-    if (!img) return;
+  const lightbox = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const lightboxImage = lightbox?.querySelector('img') as HTMLImageElement | null;
+  let opener: HTMLImageElement | null = null;
 
-    img.classList.remove('fullscreen-image');
-    img.removeAttribute('aria-label');
-    overlay.style.display = 'none';
-    document.body.style.overflow = 'auto';
+  async function transition(update: () => void | Promise<void>) {
+    if (!document.startViewTransition) return update();
+    await document.startViewTransition(update).finished;
   }
 
-  function toggleFullscreen(event: Event) {
-    const img = event.target as HTMLImageElement;
-    const overlay = document.getElementById('overlay') as HTMLDivElement;
-
-    if (!img.classList.contains('fullscreen-image')) {
-      img.classList.add('fullscreen-image');
-      img.setAttribute('aria-label', 'Click to minimize');
-      overlay.style.display = 'block';
-      document.body.style.overflow = 'hidden';
-    } else {
-      img.classList.remove('fullscreen-image');
-      img.removeAttribute('aria-label');
-      overlay.style.display = 'none';
-      document.body.style.overflow = 'auto';
-    }
-  }
-
-  const images = document.querySelectorAll('#screenshot') as NodeListOf<HTMLImageElement>;
-  images?.forEach((image) => {
-    image.addEventListener('click', toggleFullscreen);
-    image.addEventListener('keydown', (event) => {
-      switch (event.key) {
-        case 'Enter':
-          toggleFullscreen(event);
-          break;
-        case 'Escape':
-          closeFullscreen();
-          break;
-        case 'Tab':
-          const isAnyFullscreen = Array.from(images).some((img) =>
-            img.classList.contains('fullscreen-image')
-          );
-          if (isAnyFullscreen) event.preventDefault();
-          break;
-      }
+  function open(thumbnail: HTMLImageElement) {
+    if (!lightbox || !lightboxImage) return;
+    opener = thumbnail;
+    thumbnail.style.viewTransitionName = 'screenshot';
+    transition(async () => {
+      thumbnail.style.viewTransitionName = '';
+      lightboxImage.src = thumbnail.currentSrc;
+      lightboxImage.alt = thumbnail.alt;
+      lightboxImage.style.viewTransitionName = 'screenshot';
+      lightbox.showModal();
+      await lightboxImage.decode().catch(() => {});
     });
+  }
+
+  function close() {
+    if (!lightbox?.open || !lightboxImage) return;
+    const thumbnail = opener;
+    transition(() => {
+      lightboxImage.style.viewTransitionName = '';
+      if (thumbnail) thumbnail.style.viewTransitionName = 'screenshot';
+      lightbox.close();
+    }).finally(() => {
+      if (thumbnail) thumbnail.style.viewTransitionName = '';
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('button.screenshot').forEach((button) => {
+    button.addEventListener('click', () => open(button.querySelector('img')!));
+  });
+  lightbox?.addEventListener('click', close);
+  lightbox?.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
   });
 </script>
 
 <Layout title={title}>
-  <div id="overlay"></div>
   <Gradient type={gradient} class="flex h-[min(13rem,286px)] sm:h-[min(9rem,198px)] w-full">
     <div
       class="flex w-full flex-col px-[min(1rem,22px)] sm:px-0 pt-[min(2rem,44px)] sm:py-0 sm:flex-row items-center sm:justify-center gap-[min(1.5rem,33px)] md:gap-[min(1rem,22px)] bg-gradient-to-t from-slate-50 dark:from-slate-950 sm:mx-auto"
@@ -85,6 +79,7 @@ const hasGithub = github !== undefined;
         draggable="false"
         src={logo}
         alt={`${title} logo`}
+        style={`view-transition-name: logo-${entry.id}`}
         class="size-[min(4rem,88px)] object-contain sm:size-[min(5rem,110px)]"
       />
       <h1 class="text-[min(1.875rem,41px)] leading-[1.2] font-bold">{title}</h1>
@@ -93,10 +88,10 @@ const hasGithub = github !== undefined;
   <main class="min-h-screen mx-auto flex max-w-xl flex-col gap-6 px-[min(1.5rem,33px)] pb-12 md:pt-4 sm:px-0">
     <section class="flex flex-col gap-8 pb-4">
       <div class="flex flex-wrap gap-x-2 gap-y-6 flex-row items-baseline justify-between">
-        <ul aria-label="Technologies" class="flex flex-row gap-2 flex-wrap">
+        <ul aria-label="Technologies" class="flex flex-row gap-2 wrap-balance">
           {tags.map((tag) => <Tag label={tag} color="blue" />)}
         </ul>
-        <div class="flex flex-row flex-wrap gap-4">
+        <div class="flex flex-row wrap-balance gap-4">
           {hasGithub ? <GithubButton link={github} /> : null}
           {link ? <OpenButton link={link} /> : null}
         </div>
@@ -116,14 +111,14 @@ const hasGithub = github !== undefined;
           <ul aria-labelledby="screenshots" class="flex flex-col gap-8">
             {screenshots.map((screenshot) => (
               <li>
-                <Image
-                  tabindex="0"
-                  id="screenshot"
-                  loading="lazy"
-                  src={screenshot.src}
-                  alt={screenshot.alt}
-                  class="w-full object-contain image"
-                />
+                <button type="button" class="screenshot w-full" aria-label={`View larger: ${screenshot.alt}`}>
+                  <Image
+                    loading="lazy"
+                    src={screenshot.src}
+                    alt={screenshot.alt}
+                    class="w-full object-contain"
+                  />
+                </button>
               </li>
             ))}
           </ul>
@@ -131,33 +126,43 @@ const hasGithub = github !== undefined;
       ) : null
     }
   </main>
+  <dialog id="lightbox" aria-label="Screenshot">
+    <img alt="" />
+  </dialog>
 </Layout>
 
 <style>
-  .image {
+  .screenshot {
     cursor: zoom-in;
   }
 
-  .fullscreen-image {
-    position: fixed;
-    top: 0;
-    left: 0;
+  #lightbox {
     width: 100vw;
-    height: 100vh;
-    object-fit: contain;
-    z-index: 9999;
-    cursor: zoom-out;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
     padding: 1rem;
+    border: 0;
+    background: transparent;
+    cursor: zoom-out;
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
-  #overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.95);
-    z-index: 9998;
+  #lightbox[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  #lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  #lightbox::backdrop {
+    background: rgb(0 0 0 / 95%);
+    background: alpha(from var(--color-slate-950) / 95%);
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 </style>

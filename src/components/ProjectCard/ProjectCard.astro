@@ -55,6 +55,7 @@ const platforms = platform.map(toTitleCase).join(', ');
           draggable="false"
           class="h-16 w-16 object-contain sm:h-20 sm:w-20"
           src={logo}
+          style={`view-transition-name: logo-${slug}`}
           aria-hidden="true"
           loading="lazy"
         />

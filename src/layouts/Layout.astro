@@ -79,6 +79,23 @@ const { title } = Astro.props;
         overflow-wrap: anywhere;
       }
 
+      h1,
+      h2,
+      h3 {
+        text-wrap-style: balance;
+      }
+
+      p,
+      li,
+      dd {
+        text-wrap-style: pretty;
+      }
+
+      @utility wrap-balance {
+        flex-wrap: wrap;
+        flex-wrap: balance;
+      }
+
       @media screen and (prefers-color-scheme: dark) {
         :root {
           color-scheme: dark;
